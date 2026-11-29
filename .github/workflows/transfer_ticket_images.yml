@@ -1,0 +1,29 @@
+name: Export study ticket screenshots
+
+on:
+  push:
+    branches:
+      - docs-assets-transfer-20261129
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source snapshot
+        uses: actions/checkout@v4
+        with:
+          repository: mvkorob/vkr
+          ref: afb3d6123592a505844755708f3a3e2e7328b46e
+          persist-credentials: false
+      - name: Verify originals
+        run: |
+          test -s docs/acceptance/ticket_stages/01-created.png
+          test -s docs/acceptance/ticket_stages/02-assigned.png
+          test -s docs/acceptance/ticket_stages/03-closed.png
+          sha256sum docs/acceptance/ticket_stages/0*.png
+      - name: Save original PNG images
+        uses: actions/upload-artifact@v4
+        with:
+          name: ticket-stages-afb3d61
+          path: docs/acceptance/ticket_stages/0*.png
+          retention-days: 7
